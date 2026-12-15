@@ -4,132 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asisten SPT Coretax</title>
-<meta name="claude:search" content="Asisten AI interaktif untuk lapor SPT Tahunan orang pribadi lewat Coretax versi web. Pengguna memilih sumber penghasilan, mengikuti flow diagram yang bisa diklik, mencentang langkah, bertanya ke asisten AI, menghitung status nihil atau kurang bayar, dan mencari solusi kendala. Tampilan abu batu dengan aksen merah bata. Panduan pajak, tax filing guide, wizard SPT.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<meta name="claude:search" content="Asisten AI interaktif untuk lapor SPT Tahunan orang pribadi lewat Coretax versi web. Pengguna memilih kondisi, mengikuti flow diagram yang bisa diklik, mencentang langkah, bertanya di panel chat AI, menghitung status nihil atau kurang bayar, dan mencari solusi kendala lewat tiga tab. Tampilan putih sederhana dengan warna hijau kebiruan tua. Panduan pajak, tax filing guide, wizard SPT.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#14120f,#f2eee8);--mut:light-dark(#5d5750,#b3aaa0);--line:light-dark(#c9c3ba,#453f39);--red:light-dark(#b93019,#ff7a5f);--onred:light-dark(#fff,#1b0f0b);--soft:light-dark(#f6ddd6,#4a2219)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1718);--ink:light-dark(#152426,#e8f0f0);--mut:light-dark(#566669,#9fb1b3);--line:light-dark(#dbe3e3,#2c3b3d);--pri:light-dark(#0b5d63,#6fcbd0);--onpri:light-dark(#fff,#08282b);--tint:light-dark(#eaf3f3,#18282a);--top:light-dark(#0b5d63,#0a3337);--warn:light-dark(#b5431f,#ff9c78);--warnbg:light-dark(#fcebe4,#3a2119)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em}h2{font-size:26px;line-height:1.15;letter-spacing:-.01em}h3{font-size:17px}
-.band{padding:28px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:26px;line-height:1.2;letter-spacing:-.015em}
+.band{padding:28px max(4vw,16px)}.in{max-width:1040px;margin:auto}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer}
-button.go{background:var(--red);border-color:var(--red);color:var(--onred);font-weight:700}
-button:disabled{opacity:.45;cursor:default}
-input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--panel)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--red)}
-a{color:var(--red)}.mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:var(--tint);font-weight:500;cursor:pointer}
+button.go{background:var(--pri);color:var(--onpri);font-weight:700}
+button.tx{background:none;color:var(--pri);padding:8px}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--pri)}
+a{color:var(--pri)}.mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+.ck{display:flex;gap:12px;cursor:pointer;line-height:1.45}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
-.top p{margin-top:8px;max-width:60ch}
-.due{text-align:right}.due b{display:block;font-size:48px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
-.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px;padding-top:18px;border-top:2px solid var(--ink)}
-fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bottom:4px}
-.ck{display:flex;gap:10px;padding:6px 0;cursor:pointer;line-height:1.4}
-@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.due{text-align:left}.prof{grid-template-columns:minmax(0,1fr);gap:12px}}
+header{background:var(--top);color:#fff;padding-bottom:0!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px}
+h1{font-size:clamp(28px,4.4vw,38px);line-height:1.1;letter-spacing:-.02em}
+.top p{margin-top:6px;opacity:.85}
+.due{text-align:right;flex:none;line-height:1.3;font-size:14px}.due b{display:block;font-size:30px;line-height:1.1}
+.tabs{display:flex;gap:4px;margin-top:24px}
+.tabs button{background:none;color:#fff;border-radius:10px 10px 0 0;padding:10px 18px}
+.tabs [aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.tabs :focus-visible{outline-color:#fff;outline-offset:-4px}
+@media(max-width:560px){.top{align-items:flex-start}.top p{font-size:14px}.due{font-size:13px;max-width:104px}.due b{font-size:24px}.tabs button{flex:1;padding:10px 6px}}
 </style>
 <header class="band"><div class="in">
-  <div class="top">
-    <div><h1>Asisten SPT Coretax</h1><p>Panduan lapor SPT Tahunan orang pribadi, tahun pajak 2026, lewat Coretax versi web. Atur kondisi Anda, lalu ikuti diagramnya.</p></div>
-    <div class="due"><b id="days"></b><span id="dueT"></span></div>
-  </div>
-  <div class="prof" id="prof">
-    <fieldset><legend>Pekerjaan</legend>
-      <label class="ck"><input type="checkbox" id="p-gaji">Saya menerima gaji sebagai karyawan</label>
-      <label class="ck"><input type="checkbox" id="p-multi">Lebih dari satu pemberi kerja, atau pindah kerja di 2026</label></fieldset>
-    <fieldset><legend>Usaha atau kerja lepas</legend>
-      <label class="ck"><input type="radio" name="usaha" id="u-0" value="0">Tidak ada</label>
-      <label class="ck"><input type="radio" name="usaha" id="u-umkm" value="umkm">Usaha dengan PPh final 0,5%</label>
-      <label class="ck"><input type="radio" name="usaha" id="u-norma" value="norma">Pekerjaan bebas dengan norma (NPPN)</label></fieldset>
-    <fieldset><legend>Kondisi lain</legend>
-      <label class="ck"><input type="checkbox" id="p-final">Ada bunga deposito, sewa, atau penghasilan final lain</label>
-      <label class="ck"><input type="checkbox" id="p-istri">Istri bekerja dan NPWP digabung dengan suami</label></fieldset>
-  </div>
+  <div class="top"><div><h1>Asisten SPT Coretax</h1><p>SPT Tahunan orang pribadi, tahun pajak 2026</p></div>
+  <div class="due"><b id="days"></b><span id="dueT"></span></div></div>
+  <div class="tabs" role="tablist" id="tabs"><button role="tab" id="t-panduan" aria-controls="s-panduan">Panduan</button><button role="tab" id="t-hitung" aria-controls="s-hitung">Kalkulator</button><button role="tab" id="t-kendala" aria-controls="s-kendala">Kendala</button></div>
 </div></header>
 
 <style>
-main{background:var(--panel)}
-.work{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px 32px;align-items:start}
-#flow{position:relative;grid-row:span 2}
+.prof{display:grid;gap:10px;padding-bottom:24px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.prof p{font-weight:700}
+.chip{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:22px;font-size:15px;line-height:1.25;cursor:pointer}
+.chip input{min-height:0;padding:0;border:0;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip:has(:checked){background:var(--tint);border-color:var(--pri);color:var(--pri);font-weight:700}
+.chip:has(:disabled){opacity:.45}.chip:has(:focus-visible){outline:3px solid var(--pri);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:32px 48px;align-items:start}
+.prog{height:6px;background:var(--tint);border-radius:3px;overflow:hidden;margin:8px 0 20px}.prog i{display:block;height:100%;background:var(--pri);transition:width .3s}
+#flow{position:relative}
 #flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.n{position:absolute;display:grid;place-items:center;text-align:center;padding:4px 8px;font-size:14px;line-height:1.2;font-weight:500;background:var(--panel);border-radius:6px;min-height:0}
-.n.q{border-color:transparent;background:none;padding:0 22px}
-.n.done{background:var(--soft);border-color:var(--red)}
-.n.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}.n.q.on{background:none;border-color:transparent}
-.n.q.done{background:none;border-color:transparent}
-.n.off{border-style:dashed;border-color:var(--line);color:var(--mut)}
+.n{position:absolute;display:grid;place-items:center;text-align:center;padding:4px 10px;font-size:14px;line-height:1.2;background:var(--tint);min-height:0}
+.n.done{color:var(--pri);font-weight:700}
+.n.on{background:var(--pri);color:var(--onpri);font-weight:700}
+.n.q{background:none;padding:0 22px}
+.n.off{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
 .lb{position:absolute;font-size:13px;color:var(--mut);line-height:1}
-.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 18px}.prog i{display:block;height:100%;background:var(--red)}
-.menu{background:var(--bg);border-radius:6px;padding:10px 14px;margin:14px 0 8px;font-weight:500}
-#step .ck{border-bottom:1px solid var(--line);padding:9px 0}
-#step .ck:has(:checked) span{color:var(--mut);text-decoration:line-through}
-.tip{background:var(--soft);border-radius:6px;padding:12px 14px;margin-top:14px;font-size:15px}
-dl{margin:12px 0 0}dl div{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,9.5em);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}dt{font-weight:700}dd{margin:0}dd:last-child{font-weight:700}
-.nav{margin-top:18px}
-#chat{border:2px solid var(--ink);border-radius:8px;padding:16px;display:grid;gap:12px;scroll-margin-top:12px}
-#log{display:grid;gap:10px;max-height:420px;overflow-y:auto;align-content:start}
-.m{padding:10px 14px;border-radius:8px;background:var(--bg);font-size:15px;overflow-wrap:anywhere}.m.u{background:var(--ink);color:var(--panel);justify-self:end;max-width:85%}
-.m p+p,.m ul,.m ol{margin:6px 0 0}.m ul,.m ol{padding-left:1.3em}.m button{margin-top:10px;font-size:14px}
-.m .src{display:grid;gap:2px;margin-top:8px;font-size:14px}
-.chips button{font-size:14px;padding:6px 12px;border-color:var(--line);text-align:left}
-#f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}textarea{resize:vertical;display:block}
-#fab{display:none}
-@media(min-width:1120px){.work{grid-template-columns:330px minmax(0,1fr) minmax(0,390px)}#flow{grid-row:auto}#chat,#step{position:sticky;top:16px}}
-@media(max-width:660px){.work{grid-template-columns:minmax(0,1fr)}#flow{grid-row:auto}dl div{grid-template-columns:2.6em minmax(0,1fr)}dd:last-child{grid-column:2}
-#fab{display:block;position:fixed;right:16px;bottom:16px;z-index:5;box-shadow:0 4px 14px #0005}}
+#step{position:sticky;top:20px}
+#step h2{margin-top:2px}
+.menu{color:var(--pri);font-weight:500;margin:8px 0 14px}
+#step .ck{padding:11px 0;border-bottom:1px solid var(--line)}
+#step .ck:has(:checked) span{color:var(--mut)}
+.tip{background:var(--tint);border-radius:10px;padding:14px 16px;margin-top:18px;font-size:15px}
+dl{margin:18px 0 0}dl div{display:grid;grid-template-columns:3.3em minmax(0,1fr) minmax(0,10em);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}dt{color:var(--mut)}dd{margin:0}dd:last-child{font-weight:700}
+.nav{margin-top:20px}
+@media(max-width:660px){.work{grid-template-columns:minmax(0,1fr)}#step{position:static;scroll-margin-top:12px}dl div{grid-template-columns:2.8em minmax(0,1fr)}dd:last-child{grid-column:2}}
 </style>
-<main class="band"><div class="in work">
-  <section aria-label="Flow diagram lapor SPT"><h2>Alur Anda</h2><p class="mut" id="progT"></p><div class="prog"><i id="bar"></i></div><div id="flow"></div></section>
-  <section id="step" aria-live="polite"></section>
-  <section id="chat" aria-label="Asisten AI">
-    <div><h2>Tanya asisten AI</h2><p class="mut" id="aiS">Menyambungkan asisten…</p></div>
-    <div id="log"></div>
-    <div class="row chips" id="chips"></div>
-    <form id="f"><textarea id="q" rows="2" aria-label="Pertanyaan" placeholder="Tulis pertanyaan atau tempel pesan error"></textarea><button class="go" id="send">Kirim</button></form>
-    <label class="ck" id="webL" hidden><input type="checkbox" id="web"><span>Cari info terbaru di web <span class="mut">(lebih lambat)</span></span></label>
-    <p class="mut">Jangan tulis kata sandi atau passphrase. Deretan 15–16 angka seperti NIK dan NPWP disamarkan sebelum dikirim.</p>
-  </section>
-</div></main>
-<button id="fab" class="go">Tanya AI</button>
+<main class="band"><div class="in">
+<section id="s-panduan" role="tabpanel" aria-labelledby="t-panduan">
+  <div class="prof" id="prof">
+    <p>Pilih yang sesuai dengan Anda</p>
+    <div class="row">
+      <label class="chip"><input type="checkbox" id="p-gaji">Karyawan</label>
+      <label class="chip"><input type="checkbox" id="p-multi">Pindah kerja atau lebih dari satu kantor</label>
+      <label class="chip"><input type="checkbox" id="p-final">Ada bunga deposito atau sewa</label>
+      <label class="chip"><input type="checkbox" id="p-istri">Istri bekerja, NPWP gabung</label>
+    </div>
+    <div class="row" role="radiogroup" aria-label="Usaha atau kerja lepas">
+      <label class="chip"><input type="radio" name="usaha" id="u-0" value="0">Tanpa usaha</label>
+      <label class="chip"><input type="radio" name="usaha" id="u-umkm" value="umkm">Usaha, PPh final 0,5%</label>
+      <label class="chip"><input type="radio" name="usaha" id="u-norma" value="norma">Pekerjaan bebas, norma</label>
+    </div>
+  </div>
+  <div class="work">
+    <div aria-label="Flow diagram lapor SPT"><p class="mut" id="progT"></p><div class="prog"><i id="bar"></i></div><div id="flow"></div></div>
+    <div id="step" aria-live="polite"></div>
+  </div>
+</section>
 
 <style>
-.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:18px;align-items:start}
-.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}.flds label{font-size:15px;font-weight:500}.flds input,.flds select{margin-top:4px;font-variant-numeric:tabular-nums}
-.res{background:var(--ink);color:var(--bg);border-radius:8px;padding:22px}.res b.big{display:block;font-size:clamp(30px,4.4vw,44px);line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}
-.ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:15px;font-variant-numeric:tabular-nums}.ln span:last-child{white-space:nowrap}
-.res button{border-color:var(--bg);margin-top:14px}
-@media(max-width:660px){.calc{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.flds{grid-template-columns:minmax(0,1fr)}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px;margin-top:22px;align-items:start}
+.flds{display:grid;gap:16px}.flds label{font-size:15px;font-weight:500}.flds input,.flds select{margin-top:6px;font-variant-numeric:tabular-nums}
+.res{background:var(--tint);border-radius:14px;padding:24px}.res b.big{display:block;font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:2px 0 14px;color:var(--pri);letter-spacing:-.02em}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}.ln span:last-child{white-space:nowrap;flex:none}
+.res button{margin-top:14px;background:var(--bg)}
+@media(max-width:660px){.calc{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="hitung"><div class="in">
-  <h2>Cek dulu: nihil, kurang, atau lebih bayar?</h2>
-  <p class="mut">Angka di bawah hanya contoh, ganti dengan angka dari bukti potong Anda. Isian ini tidak disimpan.</p>
+<section id="s-hitung" role="tabpanel" aria-labelledby="t-hitung" hidden>
+  <h2>Perkirakan status SPT Anda</h2>
+  <p class="mut">Angka awal hanya contoh. Isian tidak disimpan, dan kolomnya mengikuti pilihan di tab Panduan.</p>
   <div class="calc"><div class="flds" id="flds"></div><div class="res" id="res" aria-live="polite"></div></div>
-</div></section>
+</section>
 
 <style>
-#kendala{background:var(--panel)}
-.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:12px}
-details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}details p{padding-bottom:10px;max-width:65ch}details button{margin-bottom:12px;font-size:14px}
-#cari{max-width:420px;margin-top:14px}
-@media(max-width:660px){.fx{grid-template-columns:minmax(0,1fr)}}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:500;padding:14px 0;min-height:44px}details[open] summary{font-weight:700}details p{padding-bottom:12px;max-width:68ch}details button{margin-bottom:16px}
+#cari{margin:16px 0 10px;max-width:480px}
 </style>
-<section class="band" id="kendala"><div class="in"><h2>Kendala yang sering muncul</h2>
+<section id="s-kendala" role="tabpanel" aria-labelledby="t-kendala" hidden>
+  <h2>Ada kendala?</h2>
   <input id="cari" type="search" placeholder="Cari, misalnya kurang bayar" aria-label="Cari kendala">
-  <div class="fx" id="fx"></div></div></section>
+  <div id="fx"></div>
+</section>
+</div></main>
 
-<footer class="band"><div class="in">
-  <div class="row"><button id="copy">Salin ringkasan progres</button><button id="reset">Mulai dari awal</button><span class="mut" id="msg" role="status"></span></div>
-  <p class="mut" style="margin-top:16px;max-width:80ch">Alat bantu tidak resmi dan tidak terhubung ke DJP. Pelaporan tetap dilakukan sendiri di <a href="https://coretaxdjp.pajak.go.id/">coretaxdjp.pajak.go.id</a>. Nomor pertanyaan mengikuti panduan DJP untuk tahun pajak 2025 dan bisa berubah. Untuk kepastian, hubungi Kring Pajak 1500200.</p>
-  <p class="mut" style="margin-top:8px">Sumber: <span id="srcs"></span></p>
+<footer class="band" style="padding-bottom:96px"><div class="in">
+  <div class="row"><button id="copy">Salin progres</button><button id="reset" class="tx">Mulai dari awal</button><span class="mut" id="msg" role="status"></span></div>
+  <p class="mut" style="margin-top:14px;max-width:80ch">Alat bantu tidak resmi dan tidak terhubung ke DJP. Lapor tetap dilakukan sendiri di <a href="https://coretaxdjp.pajak.go.id/">coretaxdjp.pajak.go.id</a>. Nomor pertanyaan mengikuti panduan DJP tahun pajak 2025 dan bisa berubah. Kring Pajak: 1500200.</p>
+  <details style="border:0"><summary class="mut">Sumber</summary><p class="mut" id="srcs"></p></details>
 </div></footer>
+
+<style>
+#fab{position:fixed;right:20px;bottom:20px;z-index:4;min-height:52px;padding:0 24px;border-radius:26px;box-shadow:0 6px 20px #0003}
+#chat{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 30px #0002;display:flex;flex-direction:column;gap:12px;padding:18px}
+.ch{display:flex;justify-content:space-between;gap:12px;align-items:start}.ch h2{font-size:20px}.ch button{flex:none}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.m{padding:12px 14px;border-radius:14px;background:var(--tint);font-size:15px;overflow-wrap:anywhere}.m.u{background:var(--pri);color:var(--onpri);align-self:flex-end;max-width:85%}
+.m p+p,.m ul,.m ol{margin:6px 0 0}.m ul,.m ol{padding-left:1.3em}.m button{margin-top:10px;font-size:14px;background:var(--bg)}
+.m .src{display:grid;gap:2px;margin-top:8px;font-size:14px}
+.chips button{font-size:14px;padding:6px 14px;text-align:left}
+#f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}textarea{resize:none;display:block}
+#chat .mut{font-size:13px}
+@media(min-width:1100px){body.ch-on>*:not(#chat){margin-right:400px}}
+</style>
+<button id="fab" class="go">Tanya AI</button>
+<section id="chat" aria-label="Asisten AI" hidden>
+  <div class="ch"><div><h2>Tanya asisten AI</h2><p class="mut" id="aiS">Menyambungkan asisten…</p></div><button id="cx">Tutup</button></div>
+  <div id="log"></div>
+  <div class="row chips" id="chips"></div>
+  <form id="f"><textarea id="q" rows="2" aria-label="Pertanyaan" placeholder="Tulis pertanyaan atau tempel pesan error"></textarea><button class="go" id="send">Kirim</button></form>
+  <label class="ck mut" id="webL" hidden><input type="checkbox" id="web"><span>Cari info terbaru di web (lebih lambat)</span></label>
+  <p class="mut">Jangan tulis kata sandi atau passphrase. NIK dan NPWP disamarkan otomatis.</p>
+</section>
 
 <script>
 {
@@ -187,33 +205,32 @@ const all=()=>L.flatMap(s=>s.b?[s,s.b]:[s]);
 const ck=(s,i)=>s.id+'|'+s.do[i];
 const done=s=>s.q?!!S.a[s.id]:s.do.every((_,i)=>S.c[ck(s,i)]);
 
-function draw(){const W=$('flow').clientWidth||320,G=48,mw=Math.round((W-G)*.54),bw=W-G-mw,R=86,H=50,cx=mw/2;let s='',h='',y=0;
- const ar='marker-end="url(#ah)"';
+function draw(){const W=$('flow').clientWidth;if(!W)return;const G=48,mw=Math.round((W-G)*.54),bw=W-G-mw,R=76,H=44,cx=mw/2;let s='',h='',y=8;
+ const ln='stroke="var(--line)" stroke-width="2" fill="none"',hi='stroke="var(--pri)" stroke-width="2" fill="none"';
  L.forEach((n,i)=>{const on=S.cur===n.id,m=y+H/2,last=i===L.length-1;
-  if(n.q){const f=on?'var(--ink)':done(n)?'var(--soft)':'var(--panel)',st=done(n)&&!on?'var(--red)':'var(--ink)',t=taken(n);
-   s+=`<polygon points="${cx},${y-9} ${mw-1},${m} ${cx},${y+H+9} 1,${m}" fill="${f}" stroke="${st}" stroke-width="1.5"/>`;
-   const c=t?'var(--red)':'var(--line)',w=t?2.5:1.5,bx=mw+G+bw/2,my=y+H+24;
-   s+=`<path d="M${mw} ${m}H${mw+G-6}" stroke="${c}" stroke-width="${w}" fill="none" ${ar}/><path d="M${bx} ${y+H}V${my}H${cx}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
-   h+=`<span class="lb" style="left:${mw}px;width:${G-4}px;text-align:center;top:${m-18}px">${n.x}</span><span class="lb" style="left:${cx+8}px;top:${y+H+9}px">${n.y}</span>`;
+  if(!last)s+=`<path d="M${cx} ${y+H}V${y+R}" ${done(n)?hi:ln}/>`;
+  if(n.q){const t=taken(n),bx=mw+G+bw/2,my=y+H+20;
+   s+=`<path d="M${mw} ${m}H${mw+G}" ${t?hi:ln}/><path d="M${bx} ${y+H}V${my-8}Q${bx} ${my} ${bx-8} ${my}H${cx}" ${t?hi:ln}/>`;
+   s+=`<polygon points="${cx},${y-7} ${mw-2},${m} ${cx},${y+H+7} 2,${m}" fill="${on?'var(--pri)':'var(--tint)'}" stroke="${on||done(n)?'var(--pri)':'var(--tint)'}" stroke-width="2" stroke-linejoin="round"/>`;
+   h+=`<span class="lb" style="left:${mw}px;width:${G}px;text-align:center;top:${m-18}px">${n.x}</span><span class="lb" style="left:${cx+8}px;top:${y+H+5}px">${n.y}</span>`;
    h+=node(n.b,mw+G,y,bw,H,t?'':'off')}
-  if(!last)s+=`<path d="M${cx} ${y+H+(n.q?9:0)}V${y+R-(L[i+1].q?15:6)}" stroke="var(--ink)" stroke-width="1.5" fill="none" ${ar}/>`;
   h+=node(n,0,y,mw,H,'');y+=R});
- $('flow').style.height=y-R+H+12+'px';
- $('flow').innerHTML=`<svg aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--mut)"/></marker></defs>${s}</svg>`+h;
- const P=path(),d=P.filter(done).length;$('progT').textContent=`${d} dari ${P.length} langkah selesai. Klik kotak mana pun untuk membukanya.`;$('bar').style.width=d/P.length*100+'%'}
-const node=(n,x,y,w,h,c)=>`<button class="n ${n.q?'q':''} ${c} ${done(n)?'done':''} ${S.cur===n.id?'on':''}" data-go="${n.id}" ${S.cur===n.id?'aria-current="step"':''} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${n.q||n.t}</button>`;
+ $('flow').style.height=y-R+H+8+'px';
+ $('flow').innerHTML=`<svg aria-hidden="true">${s}</svg>`+h;
+ const P=path(),d=P.filter(done).length;$('progT').textContent=`${d} dari ${P.length} langkah selesai`;$('bar').style.width=d/P.length*100+'%'}
+const node=(n,x,y,w,h,c)=>`<button class="n ${n.q?'q':''} ${c} ${done(n)?'done':''} ${S.cur===n.id?'on':''}" data-go="${n.id}" ${S.cur===n.id?'aria-current="step"':''} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><span>${done(n)&&!n.q?'✓ ':''}${n.q||n.t}</span></button>`;
 
 function detail(){let s=all().find(x=>x.id===S.cur);if(!s){s=L[0];S.cur=s.id}
- const P=path(),i=P.indexOf(s);let h=`<h2>${s.ask||s.t}</h2>`;
+ const P=path(),i=P.indexOf(s);let h=`<p class="mut">${i<0?'Langkah tambahan':`Langkah ${i+1} dari ${P.length}`}</p><h2>${s.ask||s.t}</h2>`;
  if(s.menu)h+=`<p class="menu">${s.menu}</p>`;
  if(s.q)h+=`<p style="margin:12px 0 16px">${s.info}</p><div class="row"><button data-ans="y" class="${S.a[s.id]==='y'?'go':''}" aria-pressed="${S.a[s.id]==='y'}">${s.y}</button><button data-ans="x" class="${S.a[s.id]==='x'?'go':''}" aria-pressed="${S.a[s.id]==='x'}">${s.x}</button></div>`;
  else h+=s.do.map((d,k)=>`<label class="ck"><input type="checkbox" data-k="${k}" ${S.c[ck(s,k)]?'checked':''}><span>${d}</span></label>`).join('');
  if(s.dl)h+=`<dl>${s.dl.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd><dd>${r[2]}</dd></div>`).join('')}</dl>`;
  if(s.tip)h+=`<p class="tip">${s.tip}</p>`;
- h+=`<div class="row nav"><button data-mv="-1" ${i===0?'disabled':''}>Sebelumnya</button>${s.q?'':`<button class="go" data-fin>${i===P.length-1?'Tandai selesai':'Selesai, lanjut'}</button>`}<button data-askstep>Tanya AI soal ini</button></div>`;
+ h+=`<div class="row nav">${s.q?'':`<button class="go" data-fin>${i===P.length-1?'Tandai selesai':'Selesai, lanjut'}</button>`}${i===0?'':'<button data-mv="-1">Sebelumnya</button>'}<button class="tx" data-askstep>Tanya AI</button></div>`;
  $('step').innerHTML=h}
 function render(){L=steps();detail();draw();save()}
-function go(id,scroll){S.cur=id;render();if(scroll&&innerWidth<=660)$('step').scrollIntoView({behavior:'smooth'})}
+function go(id,scroll){tab('panduan');S.cur=id;render();if(scroll&&innerWidth<=660)$('step').scrollIntoView({behavior:'smooth'})}
 function move(d){const P=path();let i=P.findIndex(x=>x.id===S.cur);if(i<0){i=P.findIndex(x=>x.b?.id===S.cur)}const n=P[Math.max(0,Math.min(P.length-1,i+d))];go(n.id,true)}
 
 $('flow').onclick=e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go,true);$('flow').querySelector(`[data-go="${S.cur}"]`)?.focus({preventScroll:true})}};
@@ -227,6 +244,16 @@ function syncP(){const p=S.p;$('p-gaji').checked=p.gaji;$('p-multi').checked=p.m
 $('prof').onchange=()=>{const p=S.p;p.gaji=$('p-gaji').checked;p.usaha=document.querySelector('[name=usaha]:checked').value;
  if(!p.gaji&&p.usaha==='0')p.gaji=true;
  p.multi=p.gaji&&$('p-multi').checked;p.final=$('p-final').checked;p.istri=$('p-istri').checked;syncP();render();fields();calc()};
+
+/* tab dan panel chat */
+const TB=['panduan','hitung','kendala'];
+function tab(t,push){if(!TB.includes(t))t='panduan';for(const x of TB){$('s-'+x).hidden=x!==t;const b=$('t-'+x);b.setAttribute('aria-selected',x===t);b.tabIndex=x===t?0:-1}if(push)try{location.hash=t}catch(e){}}
+$('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.id.slice(2),1)};
+$('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(!d)return;const n=TB[(TB.findIndex(x=>!$('s-'+x).hidden)+d)%3];tab(n,1);$('t-'+n).focus()};
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+function panel(o,f){$('chat').hidden=!o;$('fab').hidden=o;document.body.classList.toggle('ch-on',o);if(o){$('log').scrollTop=1e9;if(f)$('q').focus()}else if(f)$('fab').focus()}
+$('fab').onclick=()=>panel(true,1);$('cx').onclick=()=>panel(false,1);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('chat').hidden)panel(false,1)});
 
 /* kalkulator */
 const V={neto:'114.000.000',krd:'3.000.000',bruto:'200.000.000',norma:'50',zakat:'0',ptkp:'TK/0',omzet:'650.000.000',setor:'750.000'};
@@ -277,7 +304,7 @@ $('chips').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)}
 const mask=t=>t.replace(/\d(?:[ .\-]?\d){14,15}(?!\d)/g,'[nomor disamarkan]');
 function md(t){const o=[];let k='';for(const raw of esc(t).split('\n')){const x=raw.trim().replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*/,'');const u=x.match(/^[-*•]\s+(.*)/),n=x.match(/^\d+[.)]\s+(.*)/),w=u?'ul':n?'ol':'';if(k&&k!==w&&x){o.push(`</${k}>`);k=''}if(!x)continue;if(w&&k!==w){o.push(`<${w}>`);k=w}o.push(w?`<li>${(u||n)[1]}</li>`:`<p>${x}</p>`)}if(k)o.push(`</${k}>`);return o.join('')}
 function bub(c,h){const d=document.createElement('div');d.className='m '+c;d.innerHTML=h;$('log').append(d);$('log').scrollTop=1e9;return d}
-function addGo(d,id){const s=all().find(x=>x.id===id);if(!s)return;const b=document.createElement('button');b.textContent='Buka langkah: '+(s.t||s.q);b.onclick=()=>{go(id);$('step').scrollIntoView({behavior:'smooth',block:'nearest'})};d.append(b)}
+function addGo(d,id){const s=all().find(x=>x.id===id);if(!s)return;const b=document.createElement('button');b.textContent='Buka langkah: '+(s.t||s.q);b.onclick=()=>{if(innerWidth<900)panel(false);go(id);$('step').scrollIntoView({behavior:'smooth',block:'nearest'})};d.append(b)}
 bub('','<p>Halo. Saya bisa menjelaskan istilah, menebak penyebab error, dan menunjukkan langkah berikutnya sesuai kondisi Anda.</p>');
 function sys(){const p=S.p,s=all().find(x=>x.id===S.cur);
  return `Anda asisten di halaman "Asisten SPT Coretax" untuk lapor SPT Tahunan PPh orang pribadi tahun pajak 2026 di Coretax versi web. Jawab dalam bahasa Indonesia sederhana, langsung ke inti, maksimal 150 kata, boleh daftar pendek. Tanggal hari ini ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}. Batas lapor 31 Maret 2027.
@@ -289,7 +316,7 @@ KENDALA:\n${FX.map(f=>f[0]+': '+f[1]).join('\n')}
 TARIF: PTKP TK/0 Rp54 juta, tambahan kawin Rp4,5 juta, tiap tanggungan Rp4,5 juta maksimal 3. Pasal 17: 5% sampai Rp60 juta, 15% sampai Rp250 juta, 25% sampai Rp500 juta, 30% sampai Rp5 miliar, 35% di atasnya. Biaya jabatan 5%, maksimal Rp6 juta setahun. UMKM orang pribadi 0,5% atas omzet di atas Rp500 juta, batas omzet Rp4,8 miliar.`}
 function local(q){const w=q.toLowerCase().match(/[a-z]{4,}/g)||[];let b=null,m=0;for(const f of FX){const t=f.join(' ').toLowerCase(),n=w.filter(x=>t.includes(x)).length;if(n>m){m=n;b=f}}return m>1?b:null}
 function offline(q,why){const f=local(q),d=bub('',`<p>${why}</p>`+(f?`<p><b>${f[0]}</b></p><p>${f[1]}</p>`:'<p>Saya belum menemukan jawaban di panduan bawaan. Coba kata lain di daftar kendala, atau hubungi Kring Pajak 1500200.</p>'));if(f)addGo(d,f[3])}
-async function ask(q){q=mask(q.trim());if(!q||busy)return;$('chat').scrollIntoView({behavior:'smooth',block:'nearest'});bub('u',esc(q));
+async function ask(q){q=mask(q.trim());if(!q||busy)return;panel(true);$('chips').hidden=true;bub('u',esc(q));
  if(!sample){offline(q,'Asisten AI belum tersambung. Dari panduan bawaan:');return}
  const d=bub('','<p>Sedang berpikir…</p>'),c=new AbortController();busy=c;$('send').textContent='Stop';
  const hist=[...chat.slice(-8),{role:'user',content:q}],msgs=hist.map((m,i)=>i?m:{...m,content:sys()+'\n\nPERTANYAAN PENGGUNA:\n'+m.content});
@@ -302,20 +329,18 @@ async function ask(q){q=mask(q.trim());if(!q||busy)return;$('chat').scrollIntoVi
  busy=null;$('send').textContent='Kirim';$('log').scrollTop=1e9}
 $('f').onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const q=$('q').value;if(q.trim()){$('q').value='';ask(q)}};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)$('f').requestSubmit()}};
-$('fab').onclick=()=>{$('chat').scrollIntoView({behavior:'smooth'});$('q').focus({preventScroll:true})};
-new IntersectionObserver(x=>{$('fab').hidden=x[0].isIntersecting}).observe($('chat'));
 (async()=>{try{sample=await window.claude?.use?.('sample')||null}catch(e){}
  $('aiS').textContent=sample?'Asisten tahu kondisi dan langkah yang sedang Anda buka.':'AI tidak tersedia di tampilan ini. Jawaban diambil dari panduan bawaan.';
  if(sample)try{$('webL').hidden=!(await sample.limits()).webSearch}catch(e){}})();
 
 $('copy').onclick=async()=>{const t='Progres SPT Coretax 2026\n'+path().map(s=>(done(s)?'[x] ':'[ ] ')+(s.t||s.ask+(S.a[s.id]?' '+(S.a[s.id]==='y'?s.y:s.x):''))+(s.do&&!done(s)?s.do.filter((_,i)=>!S.c[ck(s,i)]).map(d=>'\n     - '+d).join(''):'')).join('\n');
  try{await navigator.clipboard.writeText(t);$('msg').textContent='Ringkasan tersalin.'}catch(e){$('msg').textContent='Browser menolak menyalin.'}};
-let arm=0;$('reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Yakin? Klik lagi';setTimeout(()=>{arm=0;e.target.textContent='Mulai dari awal'},4000);return}S=fresh();chat=[];syncP();render();fields();calc();$('msg').textContent='Progres dikosongkan.'};
+let arm=0;$('reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Yakin? Klik lagi';setTimeout(()=>{arm=0;e.target.textContent='Mulai dari awal'},4000);return}S=fresh();chat=[];$('log').replaceChildren();$('chips').hidden=false;tab('panduan',1);syncP();render();fields();calc();$('msg').textContent='Progres dikosongkan.'};
 
 const n=new Date(),dd=Math.round((Date.UTC(2027,2,31)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
-$('days').textContent=dd>=0?dd+' hari':'Lewat';$('dueT').textContent=dd>=0?'menuju batas lapor 31 Maret 2027':'batas lapor 31 Maret 2027';
-syncP();render();fields();calc();fx();
-let lw=0;const ro=new ResizeObserver(()=>{const w=$('flow').clientWidth;if(w!==lw){lw=w;draw()}});ro.observe($('flow'));
+$('days').textContent=dd>=0?dd+' hari':'Lewat';$('dueT').textContent=dd>=0?'ke batas lapor 31 Maret 2027':'batas lapor 31 Maret 2027';
+tab(location.hash.slice(1));syncP();render();fields();calc();fx();
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('flow').clientWidth;if(w&&w!==lw){lw=w;draw()}});ro.observe($('flow'));
 hot?.snapshot?.(()=>S);
 }
 </script>
