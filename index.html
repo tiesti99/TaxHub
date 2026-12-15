@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asisten SPT Coretax</title>
+<meta name="claude:search" content="Asisten AI interaktif untuk lapor SPT Tahunan orang pribadi lewat Coretax versi web. Pengguna memilih sumber penghasilan, mengikuti flow diagram yang bisa diklik, mencentang langkah, bertanya ke asisten AI, menghitung status nihil atau kurang bayar, dan mencari solusi kendala. Tampilan abu batu dengan aksen merah bata. Panduan pajak, tax filing guide, wizard SPT.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#14120f,#f2eee8);--mut:light-dark(#5d5750,#b3aaa0);--line:light-dark(#c9c3ba,#453f39);--red:light-dark(#b93019,#ff7a5f);--onred:light-dark(#fff,#1b0f0b);--soft:light-dark(#f6ddd6,#4a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em}h2{font-size:26px;line-height:1.15;letter-spacing:-.01em}h3{font-size:17px}
+.band{padding:28px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:var(--onred);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--panel)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--red)}
+a{color:var(--red)}.mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.top p{margin-top:8px;max-width:60ch}
+.due{text-align:right}.due b{display:block;font-size:48px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px;padding-top:18px;border-top:2px solid var(--ink)}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bottom:4px}
+.ck{display:flex;gap:10px;padding:6px 0;cursor:pointer;line-height:1.4}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}.due{text-align:left}.prof{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style>
+<header class="band"><div class="in">
+  <div class="top">
+    <div><h1>Asisten SPT Coretax</h1><p>Panduan lapor SPT Tahunan orang pribadi, tahun pajak 2026, lewat Coretax versi web. Atur kondisi Anda, lalu ikuti diagramnya.</p></div>
+    <div class="due"><b id="days"></b><span id="dueT"></span></div>
+  </div>
+  <div class="prof" id="prof">
+    <fieldset><legend>Pekerjaan</legend>
+      <label class="ck"><input type="checkbox" id="p-gaji">Saya menerima gaji sebagai karyawan</label>
+      <label class="ck"><input type="checkbox" id="p-multi">Lebih dari satu pemberi kerja, atau pindah kerja di 2026</label></fieldset>
+    <fieldset><legend>Usaha atau kerja lepas</legend>
+      <label class="ck"><input type="radio" name="usaha" id="u-0" value="0">Tidak ada</label>
+      <label class="ck"><input type="radio" name="usaha" id="u-umkm" value="umkm">Usaha dengan PPh final 0,5%</label>
+      <label class="ck"><input type="radio" name="usaha" id="u-norma" value="norma">Pekerjaan bebas dengan norma (NPPN)</label></fieldset>
+    <fieldset><legend>Kondisi lain</legend>
+      <label class="ck"><input type="checkbox" id="p-final">Ada bunga deposito, sewa, atau penghasilan final lain</label>
+      <label class="ck"><input type="checkbox" id="p-istri">Istri bekerja dan NPWP digabung dengan suami</label></fieldset>
+  </div>
+</div></header>
+
+<style>
+main{background:var(--panel)}
+.work{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px 32px;align-items:start}
+#flow{position:relative;grid-row:span 2}
+#flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.n{position:absolute;display:grid;place-items:center;text-align:center;padding:4px 8px;font-size:14px;line-height:1.2;font-weight:500;background:var(--panel);border-radius:6px;min-height:0}
+.n.q{border-color:transparent;background:none;padding:0 22px}
+.n.done{background:var(--soft);border-color:var(--red)}
+.n.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}.n.q.on{background:none;border-color:transparent}
+.n.q.done{background:none;border-color:transparent}
+.n.off{border-style:dashed;border-color:var(--line);color:var(--mut)}
+.lb{position:absolute;font-size:13px;color:var(--mut);line-height:1}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 18px}.prog i{display:block;height:100%;background:var(--red)}
+.menu{background:var(--bg);border-radius:6px;padding:10px 14px;margin:14px 0 8px;font-weight:500}
+#step .ck{border-bottom:1px solid var(--line);padding:9px 0}
+#step .ck:has(:checked) span{color:var(--mut);text-decoration:line-through}
+.tip{background:var(--soft);border-radius:6px;padding:12px 14px;margin-top:14px;font-size:15px}
+dl{margin:12px 0 0}dl div{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,9.5em);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}dt{font-weight:700}dd{margin:0}dd:last-child{font-weight:700}
+.nav{margin-top:18px}
+#chat{border:2px solid var(--ink);border-radius:8px;padding:16px;display:grid;gap:12px;scroll-margin-top:12px}
+#log{display:grid;gap:10px;max-height:420px;overflow-y:auto;align-content:start}
+.m{padding:10px 14px;border-radius:8px;background:var(--bg);font-size:15px;overflow-wrap:anywhere}.m.u{background:var(--ink);color:var(--panel);justify-self:end;max-width:85%}
+.m p+p,.m ul,.m ol{margin:6px 0 0}.m ul,.m ol{padding-left:1.3em}.m button{margin-top:10px;font-size:14px}
+.m .src{display:grid;gap:2px;margin-top:8px;font-size:14px}
+.chips button{font-size:14px;padding:6px 12px;border-color:var(--line);text-align:left}
+#f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}textarea{resize:vertical;display:block}
+#fab{display:none}
+@media(min-width:1120px){.work{grid-template-columns:330px minmax(0,1fr) minmax(0,390px)}#flow{grid-row:auto}#chat,#step{position:sticky;top:16px}}
+@media(max-width:660px){.work{grid-template-columns:minmax(0,1fr)}#flow{grid-row:auto}dl div{grid-template-columns:2.6em minmax(0,1fr)}dd:last-child{grid-column:2}
+#fab{display:block;position:fixed;right:16px;bottom:16px;z-index:5;box-shadow:0 4px 14px #0005}}
+</style>
+<main class="band"><div class="in work">
+  <section aria-label="Flow diagram lapor SPT"><h2>Alur Anda</h2><p class="mut" id="progT"></p><div class="prog"><i id="bar"></i></div><div id="flow"></div></section>
+  <section id="step" aria-live="polite"></section>
+  <section id="chat" aria-label="Asisten AI">
+    <div><h2>Tanya asisten AI</h2><p class="mut" id="aiS">Menyambungkan asisten…</p></div>
+    <div id="log"></div>
+    <div class="row chips" id="chips"></div>
+    <form id="f"><textarea id="q" rows="2" aria-label="Pertanyaan" placeholder="Tulis pertanyaan atau tempel pesan error"></textarea><button class="go" id="send">Kirim</button></form>
+    <label class="ck" id="webL" hidden><input type="checkbox" id="web"><span>Cari info terbaru di web <span class="mut">(lebih lambat)</span></span></label>
+    <p class="mut">Jangan tulis kata sandi atau passphrase. Deretan 15–16 angka seperti NIK dan NPWP disamarkan sebelum dikirim.</p>
+  </section>
+</div></main>
+<button id="fab" class="go">Tanya AI</button>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:18px;align-items:start}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}.flds label{font-size:15px;font-weight:500}.flds input,.flds select{margin-top:4px;font-variant-numeric:tabular-nums}
+.res{background:var(--ink);color:var(--bg);border-radius:8px;padding:22px}.res b.big{display:block;font-size:clamp(30px,4.4vw,44px);line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:15px;font-variant-numeric:tabular-nums}.ln span:last-child{white-space:nowrap}
+.res button{border-color:var(--bg);margin-top:14px}
+@media(max-width:660px){.calc{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.flds{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="hitung"><div class="in">
+  <h2>Cek dulu: nihil, kurang, atau lebih bayar?</h2>
+  <p class="mut">Angka di bawah hanya contoh, ganti dengan angka dari bukti potong Anda. Isian ini tidak disimpan.</p>
+  <div class="calc"><div class="flds" id="flds"></div><div class="res" id="res" aria-live="polite"></div></div>
+</div></section>
+
+<style>
+#kendala{background:var(--panel)}
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:12px}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}details p{padding-bottom:10px;max-width:65ch}details button{margin-bottom:12px;font-size:14px}
+#cari{max-width:420px;margin-top:14px}
+@media(max-width:660px){.fx{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="kendala"><div class="in"><h2>Kendala yang sering muncul</h2>
+  <input id="cari" type="search" placeholder="Cari, misalnya kurang bayar" aria-label="Cari kendala">
+  <div class="fx" id="fx"></div></div></section>
+
+<footer class="band"><div class="in">
+  <div class="row"><button id="copy">Salin ringkasan progres</button><button id="reset">Mulai dari awal</button><span class="mut" id="msg" role="status"></span></div>
+  <p class="mut" style="margin-top:16px;max-width:80ch">Alat bantu tidak resmi dan tidak terhubung ke DJP. Pelaporan tetap dilakukan sendiri di <a href="https://coretaxdjp.pajak.go.id/">coretaxdjp.pajak.go.id</a>. Nomor pertanyaan mengikuti panduan DJP untuk tahun pajak 2025 dan bisa berubah. Untuk kepastian, hubungi Kring Pajak 1500200.</p>
+  <p class="mut" style="margin-top:8px">Sumber: <span id="srcs"></span></p>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const KEY='asisten-coretax-1';
+const fresh=()=>({p:{gaji:true,multi:false,usaha:'0',final:false,istri:false},a:{akun:'',ko:'',lb:'',kb:''},c:{},cur:'dok'});
+let S=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.p)S={...S,...o,p:{...S.p,...o.p},a:{...S.a,...o.a}}}catch(e){}
+const hot=window.claude?.hot;
+if(hot?.data?.p)S=hot.data;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const SRC=[['Panduan SPT karyawan, DJP','https://pajak.go.id/sites/default/files/2025-12/Panduan%20SPT%20OP%20Karyawan_2025.pdf'],['Panduan SPT UMKM, DJP','https://pajak.go.id/sites/default/files/2025-12/SPT%20Tahunan%20WP%20OP%20PBT%20%28omzet%20kurang%204%2C8M%29%202025.pdf'],['Panduan pekerjaan bebas, DJP','https://pajak.go.id/sites/default/files/2025-10/SPT%20Tahunan%20PPh%20OP%20Pekerjaan%20Bebas.pdf'],['Kode otorisasi, Coretaxpedia','https://www.pajak.go.id/id/coretaxpedia/bagaimana-mendapat-kode-otorisasi'],['Kendala SPT, Pajakku','https://pajakku.com/artikel/6-kendala-lapor-spt-tahunan-di-coretax-dan-cara-mengatasinya'],['PP 20/2026, Media Keuangan','https://mediakeuangan.id/detail/480680/pp-20-tahun-2026-berlaku-tarif-pph-final-05-persen-umkm-tanpa-batas']];
+$('srcs').innerHTML=SRC.map(s=>`<a href="${s[1]}">${s[0]}</a>`).join(', ');
+
+function induk(p){const r=[];
+ r.push(['1a','Menerima penghasilan dari pekerjaan?',p.gaji?'Ya, isi L-1 D':'Tidak']);
+ r.push(['1b.1','Menerima penghasilan dari usaha atau pekerjaan bebas?',p.usaha==='0'?'Tidak':'Ya']);
+ if(p.usaha==='umkm')r.push(['1b.2','Memakai PPh final atas peredaran bruto tertentu?','Ya, isi L-3B A'],['1b.3','Memakai norma?','Tidak, hanya penghasilan final']);
+ if(p.usaha==='norma')r.push(['1b.2','Memakai PPh final atas peredaran bruto tertentu?','Tidak, lanjut'],['1b.3','Memakai norma?','Ya, isi L-3A-4']);
+ r.push(['1c, 1d','Ada penghasilan dalam negeri lainnya atau luar negeri?','Tidak, kecuali ada'],['3','Ada pengurang penghasilan neto, misalnya zakat?','Tidak, kecuali ada bukti resmi']);
+ r.push(['PTKP','Pilih status PTKP','Samakan dengan bukti potong'],['10a','Ada PPh yang dipotong pihak lain?',p.gaji||p.usaha==='norma'?'Ya, cek L-1 E':'Tidak, yang final masuk L-3B']);
+ r.push(['13','Angsuran PPh Pasal 25 tahun berikutnya?','Tidak, kecuali wajib'],['14','Punya utang pada akhir tahun?','Ya bila ada, isi L-1 B']);
+ r.push(['14c','Menerima penghasilan yang dikenai PPh final?',p.usaha==='umkm'||p.final||p.istri?'Ya, isi L-2':'Tidak']);return r}
+
+function steps(){const p=S.p,docs=[];
+ if(p.gaji)docs.push(p.multi?'Bukti potong BPA1/BPA2 dari setiap pemberi kerja':'Bukti potong BPA1/BPA2 dari pemberi kerja');
+ if(p.usaha==='umkm')docs.push('Rekap omzet per bulan, Januari–Desember 2026','Bukti setor PPh final 0,5%');
+ if(p.usaha==='norma')docs.push('Catatan penghasilan bruto setahun','Bukti potong dari pemberi honor','Persetujuan pemberitahuan norma (cek Fasilitas Aktif di Profil Saya)');
+ if(p.final)docs.push('Bukti potong PPh final dari bank atau penyewa');
+ if(p.istri)docs.push('Bukti potong istri');
+ docs.push('Daftar harta per 31 Desember 2026: saldo rekening, kendaraan, rumah','Daftar utang per 31 Desember 2026','Data anggota keluarga dan tanggungan');
+ const L=[{id:'dok',t:'Siapkan dokumen',do:docs,tip:'Bukti potong setahun penuh biasanya terbit setelah Desember selesai. Daftar harta dan utang sudah bisa dicicil dari sekarang.'},
+ {id:'akun',q:'Akun aktif?',y:'Sudah',x:'Belum',ask:'Apakah akun Coretax Anda sudah aktif?',info:'Akun DJP Online yang lama tidak otomatis bisa dipakai di Coretax.',b:{id:'aktivasi',t:'Aktivasi akun',menu:'coretaxdjp.pajak.go.id › Aktivasi Akun Wajib Pajak',do:['Buka Coretax dan pilih Aktivasi Akun Wajib Pajak','Isi identitas, email, dan nomor HP yang terdaftar di DJP','Ikuti verifikasi identitas yang diminta','Buka tautan dari email berakhiran @pajak.go.id','Buat kata sandi dan passphrase, lalu simpan di tempat aman'],tip:'Email atau nomor HP sudah ganti? Hubungi Kring Pajak 1500200 atau KPP terdaftar dulu.'}},
+ {id:'ko',q:'KO DJP ada?',y:'Ada',x:'Belum',ask:'Apakah Kode Otorisasi DJP Anda sudah ada dan masih berlaku?',info:'Kode Otorisasi DJP adalah tanda tangan elektronik untuk SPT, berlaku 2 tahun sejak terbit. Cek tanggal berakhirnya di Portal Saya › Profil Saya › Nomor Identifikasi Eksternal › Digital Certificate.',b:{id:'minta',t:'Minta Kode Otorisasi',menu:'Portal Saya › Permintaan Kode Otorisasi/Sertifikat Elektronik',do:['Pastikan nama, alamat, email, dan nomor HP sudah benar','Pada jenis sertifikat digital, pilih Kode Otorisasi DJP','Buat passphrase, berbeda dari kata sandi','Centang pernyataan, lalu klik Simpan','Cek statusnya di tab Digital Certificate'],tip:'Urus ini sebelum musim lapor. Tanpa kode ini SPT tidak bisa ditandatangani.'}},
+ {id:'konsep',t:'Buat konsep SPT',menu:'Surat Pemberitahuan (SPT) › Surat Pemberitahuan (SPT) › Buat Konsep SPT',do:['Pilih PPh Orang Pribadi, lalu Lanjut','Pilih SPT Tahunan, periode Januari–Desember 2026','Pilih model SPT Normal, lalu Buat Konsep SPT'],tip:'Pilih Pembetulan hanya bila SPT tahun yang sama sudah pernah dilaporkan. SPT tahun pajak 2026 mulai dilaporkan Januari 2027.'},
+ {id:'posting',t:'Posting SPT',menu:'SPT Belum Disampaikan › ikon pensil',do:['Buka konsep lewat ikon pensil','Klik Posting SPT sebelum mengisi apa pun','Pastikan bukti potong sudah muncul di L-1 bagian D dan E'],tip:'Posting menarik data yang sudah ada di sistem DJP. Bila nanti muncul pesan “data bukti potong baru ditemukan”, klik Posting SPT lagi.'},
+ {id:'induk',t:'Isi Induk SPT',menu:'Formulir Induk',do:['Pilih sumber penghasilan: '+[p.gaji&&'Pekerjaan',p.usaha==='umkm'&&'Kegiatan Usaha',p.usaha==='norma'&&'Pekerjaan Bebas'].filter(Boolean).join(' dan '),'Biarkan metode Pencatatan','Jawab pertanyaan sesuai daftar di bawah'],dl:induk(p),tip:'Jawaban di Induk menentukan lampiran mana yang muncul, jadi isi ini sebelum membuka lampiran.'}];
+ if(p.usaha!=='0')L.push({id:'l3b',t:'Isi L-3B omzet',menu:'Lampiran L-3B',do:p.usaha==='umkm'?['Di bagian A, isi omzet tiap bulan, lalu Simpan','Cek omzet kena pajak: hanya bagian di atas Rp500 juta','Cocokkan PPh final yang sudah disetor']:['Di bagian C, tambahkan tempat kegiatan usaha','Isi peredaran bruto setahun dan jenis usahanya','Simpan konsep'],tip:p.usaha==='umkm'?'Tarif 0,5% berlaku untuk omzet sampai Rp4,8 miliar setahun. Sejak PP 20/2026, orang pribadi tidak lagi dibatasi 7 tahun.':'Angka bruto di sini otomatis masuk ke L-3A-4.'});
+ if(p.usaha==='norma')L.push({id:'l3a',t:'Isi L-3A-4 norma',menu:'Lampiran L-3A-4',do:['Klik ikon edit pada baris pekerjaan Anda','Isi persentase norma sesuai profesi dan kota (PER-17/PJ/2015)','Cek penghasilan neto yang dihitung otomatis, lalu Simpan'],tip:'Norma hanya bisa dipilih bila pemberitahuan NPPN sudah disampaikan, yaitu dalam tiga bulan pertama tahun pajak. Belum pernah? Konsultasikan ke KPP sebelum lanjut.'});
+ if(p.usaha==='umkm'||p.final||p.istri)L.push({id:'l2',t:'Isi L-2 final',menu:'Lampiran L-2 bagian A',do:[p.usaha==='umkm'&&'Edit baris PPh final UMKM dan isi total omzet sebagai dasar pengenaan pajak',p.final&&'Cek atau tambah bunga, sewa, dan penghasilan final lain sesuai bukti potong',p.istri&&'Pindahkan penghasilan istri dari satu pemberi kerja ke sini'].filter(Boolean),tip:p.istri?'Bukti potong istri kadang ikut masuk ke L-1 suami. Bila dibiarkan, SPT suami bisa tampak kurang bayar.':'Penghasilan final dilaporkan, tetapi tidak menambah pajak di Induk.'});
+ L.push({id:'l1',t:'Isi L-1 harta, keluarga',menu:'Lampiran L-1',do:['A: isi harta akhir tahun, minimal satu','B: isi utang akhir tahun bila ada','C: cek anggota keluarga',...(p.gaji?['D: cocokkan bruto dan neto dengan bukti potong','E: cocokkan PPh yang dipotong']:p.usaha==='norma'?['E: cocokkan bukti potong honor']:[])],tip:'Daftar keluarga salah? Perbaiki di Portal Saya › Profil Saya › Informasi Umum › Unit Pajak Keluarga.'},
+ {id:'cek',t:'Cek hasil di Induk',menu:'Induk › bagian E, PPh kurang/lebih bayar',do:['Bandingkan PPh terutang dengan PPh yang sudah dipotong','Bandingkan hasilnya dengan kalkulator di bawah','Telusuri penyebabnya bila hasil di luar dugaan'],tip:p.multi?'Dengan lebih dari satu pemberi kerja, kurang bayar itu wajar karena PTKP bisa terhitung lebih dari sekali.':p.gaji&&p.usaha!=='norma'?'Karyawan dengan satu pemberi kerja umumnya nihil. Bila tidak, cek status PTKP dan bukti potong ganda.':'SPT tidak harus nihil. Yang penting semua penghasilan tercatat benar.'},
+ {id:'lb',q:'Lebih bayar?',y:'Tidak',x:'Ya',ask:'Apakah status SPT Anda lebih bayar?',info:'Lihat angka di bagian E Induk. Nilai minus berarti pajak yang dipotong lebih besar daripada pajak terutang.',b:{id:'lbcek',t:'Cek lebih bayar',menu:'Induk › bagian E dan G',do:['Pastikan penghasilan di L-1 D terisi untuk setiap bukti potong di bagian E','Cek PTKP sudah sesuai','Bila memang lebih bayar, lengkapi permohonan di bagian G dan data rekening'],tip:'Lebih bayar sering muncul karena bukti potong masuk, tetapi penghasilannya masih kosong. Permohonan pengembalian dapat diperiksa DJP.'}},
+ {id:'lapor',t:'Bayar dan Lapor',menu:'Induk › Pernyataan › Bayar dan Lapor',do:['Centang pernyataan kebenaran data','Klik Bayar dan Lapor','Pilih penyedia Kode Otorisasi DJP','Masukkan passphrase, Simpan, lalu Konfirmasi Tanda Tangan'],tip:'Periksa sekali lagi sebelum klik. SPT yang sudah dilaporkan hanya bisa diubah lewat pembetulan.'},
+ {id:'kb',q:'Kurang bayar?',y:'Tidak',x:'Ya',ask:'Apakah status SPT Anda kurang bayar?',info:'SPT kurang bayar baru dianggap terlapor setelah pajaknya lunas.',b:{id:'bayar',t:'Bayar kekurangan',menu:'Bayar dan Lapor › pilih cara bayar',do:['Pilih Pemindahbukuan Deposit bila saldo cukup, atau Buat Kode Billing','Bayar kode billing lewat bank, ATM, atau m-banking sebelum kedaluwarsa','Cek SPT pindah dari Menunggu Pembayaran ke Dilaporkan'],tip:'Sudah bayar tetapi status belum berubah? Simpan NTPN, tunggu sinkronisasi, lalu cek lagi.'}},
+ {id:'bpe',t:'Unduh BPE',menu:'Surat Pemberitahuan (SPT) › SPT Dilaporkan',do:['Pastikan SPT ada di SPT Dilaporkan','Unduh Bukti Penerimaan Elektronik (BPE)','Unduh PDF SPT dan simpan bersama bukti potong'],tip:'BPE adalah bukti sah Anda sudah lapor.'});
+ return L}
+
+let L=steps();
+const taken=s=>s.q&&S.a[s.id]==='x';
+const path=()=>L.flatMap(s=>s.q?(taken(s)?[s,s.b]:[s]):[s]);
+const all=()=>L.flatMap(s=>s.b?[s,s.b]:[s]);
+const ck=(s,i)=>s.id+'|'+s.do[i];
+const done=s=>s.q?!!S.a[s.id]:s.do.every((_,i)=>S.c[ck(s,i)]);
+
+function draw(){const W=$('flow').clientWidth||320,G=48,mw=Math.round((W-G)*.54),bw=W-G-mw,R=86,H=50,cx=mw/2;let s='',h='',y=0;
+ const ar='marker-end="url(#ah)"';
+ L.forEach((n,i)=>{const on=S.cur===n.id,m=y+H/2,last=i===L.length-1;
+  if(n.q){const f=on?'var(--ink)':done(n)?'var(--soft)':'var(--panel)',st=done(n)&&!on?'var(--red)':'var(--ink)',t=taken(n);
+   s+=`<polygon points="${cx},${y-9} ${mw-1},${m} ${cx},${y+H+9} 1,${m}" fill="${f}" stroke="${st}" stroke-width="1.5"/>`;
+   const c=t?'var(--red)':'var(--line)',w=t?2.5:1.5,bx=mw+G+bw/2,my=y+H+24;
+   s+=`<path d="M${mw} ${m}H${mw+G-6}" stroke="${c}" stroke-width="${w}" fill="none" ${ar}/><path d="M${bx} ${y+H}V${my}H${cx}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+   h+=`<span class="lb" style="left:${mw}px;width:${G-4}px;text-align:center;top:${m-18}px">${n.x}</span><span class="lb" style="left:${cx+8}px;top:${y+H+9}px">${n.y}</span>`;
+   h+=node(n.b,mw+G,y,bw,H,t?'':'off')}
+  if(!last)s+=`<path d="M${cx} ${y+H+(n.q?9:0)}V${y+R-(L[i+1].q?15:6)}" stroke="var(--ink)" stroke-width="1.5" fill="none" ${ar}/>`;
+  h+=node(n,0,y,mw,H,'');y+=R});
+ $('flow').style.height=y-R+H+12+'px';
+ $('flow').innerHTML=`<svg aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--mut)"/></marker></defs>${s}</svg>`+h;
+ const P=path(),d=P.filter(done).length;$('progT').textContent=`${d} dari ${P.length} langkah selesai. Klik kotak mana pun untuk membukanya.`;$('bar').style.width=d/P.length*100+'%'}
+const node=(n,x,y,w,h,c)=>`<button class="n ${n.q?'q':''} ${c} ${done(n)?'done':''} ${S.cur===n.id?'on':''}" data-go="${n.id}" ${S.cur===n.id?'aria-current="step"':''} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${n.q||n.t}</button>`;
+
+function detail(){let s=all().find(x=>x.id===S.cur);if(!s){s=L[0];S.cur=s.id}
+ const P=path(),i=P.indexOf(s);let h=`<h2>${s.ask||s.t}</h2>`;
+ if(s.menu)h+=`<p class="menu">${s.menu}</p>`;
+ if(s.q)h+=`<p style="margin:12px 0 16px">${s.info}</p><div class="row"><button data-ans="y" class="${S.a[s.id]==='y'?'go':''}" aria-pressed="${S.a[s.id]==='y'}">${s.y}</button><button data-ans="x" class="${S.a[s.id]==='x'?'go':''}" aria-pressed="${S.a[s.id]==='x'}">${s.x}</button></div>`;
+ else h+=s.do.map((d,k)=>`<label class="ck"><input type="checkbox" data-k="${k}" ${S.c[ck(s,k)]?'checked':''}><span>${d}</span></label>`).join('');
+ if(s.dl)h+=`<dl>${s.dl.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd><dd>${r[2]}</dd></div>`).join('')}</dl>`;
+ if(s.tip)h+=`<p class="tip">${s.tip}</p>`;
+ h+=`<div class="row nav"><button data-mv="-1" ${i===0?'disabled':''}>Sebelumnya</button>${s.q?'':`<button class="go" data-fin>${i===P.length-1?'Tandai selesai':'Selesai, lanjut'}</button>`}<button data-askstep>Tanya AI soal ini</button></div>`;
+ $('step').innerHTML=h}
+function render(){L=steps();detail();draw();save()}
+function go(id,scroll){S.cur=id;render();if(scroll&&innerWidth<=660)$('step').scrollIntoView({behavior:'smooth'})}
+function move(d){const P=path();let i=P.findIndex(x=>x.id===S.cur);if(i<0){i=P.findIndex(x=>x.b?.id===S.cur)}const n=P[Math.max(0,Math.min(P.length-1,i+d))];go(n.id,true)}
+
+$('flow').onclick=e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go,true);$('flow').querySelector(`[data-go="${S.cur}"]`)?.focus({preventScroll:true})}};
+$('step').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=all().find(x=>x.id===S.cur),d=b.dataset;
+ if(d.ans){S.a[s.id]=d.ans;move(1)}else if(d.mv)move(+d.mv);
+ else if('fin' in d){s.do.forEach((_,k)=>S.c[ck(s,k)]=1);move(1)}
+ else if('askstep' in d)ask(`Jelaskan langkah “${s.t||s.ask}” untuk kondisi saya. Apa yang paling sering salah?`)};
+$('step').onchange=e=>{const s=all().find(x=>x.id===S.cur),k=e.target.dataset.k;if(k!=null){S.c[ck(s,k)]=e.target.checked?1:0;draw();save()}};
+
+function syncP(){const p=S.p;$('p-gaji').checked=p.gaji;$('p-multi').checked=p.multi;$('p-multi').disabled=!p.gaji;$('p-final').checked=p.final;$('p-istri').checked=p.istri;document.querySelector(`[name=usaha][value="${p.usaha}"]`).checked=true}
+$('prof').onchange=()=>{const p=S.p;p.gaji=$('p-gaji').checked;p.usaha=document.querySelector('[name=usaha]:checked').value;
+ if(!p.gaji&&p.usaha==='0')p.gaji=true;
+ p.multi=p.gaji&&$('p-multi').checked;p.final=$('p-final').checked;p.istri=$('p-istri').checked;syncP();render();fields();calc()};
+
+/* kalkulator */
+const V={neto:'114.000.000',krd:'3.000.000',bruto:'200.000.000',norma:'50',zakat:'0',ptkp:'TK/0',omzet:'650.000.000',setor:'750.000'};
+const num=k=>+String(V[k]).replace(/\D/g,'')||0;
+const PT={};['TK','K'].forEach((a,i)=>{for(let t=0;t<4;t++)PT[a+'/'+t]=54e6+i*45e5+t*45e5});
+function fields(){const p=S.p,F=[];if(p.gaji)F.push(['neto',p.multi?'Total penghasilan neto, semua bukti potong':'Penghasilan neto di bukti potong']);
+ if(p.usaha==='norma')F.push(['bruto','Bruto pekerjaan bebas setahun'],['norma','Persentase norma (%)']);
+ if(p.gaji||p.usaha==='norma')F.push(['krd','Total PPh yang sudah dipotong'],['zakat','Zakat resmi yang dibayar sendiri'],['ptkp','Status PTKP']);
+ if(p.usaha==='umkm')F.push(['omzet','Omzet usaha setahun'],['setor','PPh final yang sudah disetor']);
+ $('flds').innerHTML=F.map(([k,l])=>`<label for="c-${k}">${l}${k==='ptkp'?`<select id="c-ptkp" data-v="ptkp">${Object.keys(PT).map(o=>`<option ${o===V.ptkp?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="c-${k}" data-v="${k}" inputmode="numeric" autocomplete="off" value="${V[k]}">`}</label>`).join('')}
+let sum='';
+function tax(x){let t=0,a=0;for(const [b,r] of [[6e7,.05],[25e7,.15],[5e8,.25],[5e9,.3],[Infinity,.35]]){if(x>a)t+=(Math.min(x,b)-a)*r;a=b}return t}
+function calc(){const p=S.p,l=[];let h='',n=null;
+ if(p.gaji||p.usaha==='norma'){const nj=p.gaji?num('neto'):0,nb=p.usaha==='norma'?num('bruto')*Math.min(100,num('norma'))/100:0,tot=Math.max(0,nj+nb-num('zakat')),pkp=Math.floor(Math.max(0,tot-PT[V.ptkp])/1e3)*1e3,t=tax(pkp);n=t-num('krd');
+  if(nj)l.push(['Neto dari pekerjaan',nj]);if(nb)l.push(['Neto dari norma',nb]);if(num('zakat'))l.push(['Zakat',-num('zakat')]);
+  l.push(['PTKP '+V.ptkp,-PT[V.ptkp]],['Penghasilan kena pajak',pkp],['PPh terutang, tarif 5–35%',t],['Sudah dipotong',-num('krd')]);
+  h+=`<span>Perkiraan status SPT</span><b class="big">${Math.abs(n)<1?'Nihil':(n>0?'Kurang bayar ':'Lebih bayar ')+rp(Math.abs(n))}</b>`}
+ if(p.usaha==='umkm'){const o=num('omzet'),d=Math.max(0,o-5e8),f=d*.005,k=f-num('setor');
+  const t=o>48e8?'Omzet di atas Rp4,8 miliar':Math.abs(k)<1?'Lunas':k>0?'Kurang setor '+rp(k):'Lebih setor '+rp(-k);
+  h+=`<span>PPh final usaha</span><b class="big">${t}</b>`;l.push(['Omzet di atas Rp500 juta',d],['PPh final 0,5%',f],['Sudah disetor',-num('setor')]);
+  if(o>48e8)h+='<p>Di atas batas ini, aturan untuk tahun berikutnya berubah. Konsultasikan ke KPP.</p>'}
+ sum=h.replace(/<[^>]+>/g,' ')+'; '+l.map(x=>x[0]+': '+rp(x[1])).join('; ');
+ $('res').innerHTML=h+l.map(x=>`<div class="ln"><span>${x[0]}</span><span>${rp(x[1])}</span></div>`).join('')+'<button id="askcalc">Minta AI jelaskan hasil ini</button><p style="font-size:14px;margin-top:10px">Perkiraan saja. Belum mencakup pisah harta, PTKP gabungan istri, dan pembukuan.</p>';
+ $('askcalc').onclick=()=>ask('Jelaskan hasil hitungan ini dan apa yang perlu saya lakukan: '+sum)}
+$('flds').oninput=e=>{const t=e.target,k=t.dataset.v;if(t.tagName==='INPUT'){const r=t.value.length-t.selectionEnd,d=t.value.replace(/\D/g,'').slice(0,14);t.value=d?(+d).toLocaleString('id-ID'):'';const c=Math.max(0,t.value.length-r);t.setSelectionRange(c,c)}V[k]=t.value;calc()};
+
+/* kendala */
+const FX=[['Muncul kurang bayar padahal hanya satu pemberi kerja','Cek tiga hal: status PTKP sama dengan bukti potong, tidak ada bukti potong ganda di L-1 D dan E, serta bukti potong istri tidak ikut masuk. Jangan menghapus bukti potong yang benar hanya supaya nihil.','kurang bayar nihil ptkp','cek'],
+['Kurang bayar karena pindah kerja atau dua pemberi kerja','Ini wajar. Setiap pemberi kerja bisa menghitung PTKP sendiri, sehingga saat digabung pajaknya bertambah. Masukkan semua bukti potong, lalu bayar selisihnya.','pindah kerja dua pemberi kerja multi','bayar'],
+['Data bukti potong baru ditemukan','Kembali ke Induk, klik Posting SPT, lalu periksa ulang L-1 D dan E sebelum klik Bayar dan Lapor lagi.','notifikasi posting baru ditemukan','posting'],
+['Bukti potong tidak muncul','Klik Posting SPT dan tunggu sampai 1×24 jam. Bila masih kosong, tanyakan ke pemberi kerja apakah bukti potongnya sudah terbit dan dilaporkan.','bukti potong tidak muncul kosong','posting'],
+['Ada bukti potong yang tidak saya kenali','Coretax menarik data berdasarkan NIK, termasuk komisi afiliasi atau cashback marketplace. Telusuri dulu penerbitnya. Hapus hanya bila penghasilan itu memang bukan milik Anda.','asing affiliate marketplace kenal','l1'],
+['Bukti potong istri masuk ke SPT suami','Bila NPWP digabung dan istri hanya punya satu pemberi kerja, keluarkan dari L-1 lalu laporkan di L-2 sebagai penghasilan final. Centang kondisi istri di bagian atas agar langkahnya muncul.','istri suami gabung npwp','l2'],
+['SPT tidak bisa dikirim karena harta kosong','L-1 bagian A wajib berisi minimal satu harta, misalnya saldo rekening tabungan per 31 Desember.','harta kosong kirim','l1'],
+['Passphrase lupa atau kode otorisasi kedaluwarsa','Cek tanggal berakhir di tab Digital Certificate. Bila sudah habis, ajukan Kode Otorisasi baru dari Portal Saya. Untuk passphrase yang lupa, minta panduan Kring Pajak 1500200.','passphrase lupa kode otorisasi kedaluwarsa tanda tangan','minta'],
+['Sudah bayar tetapi masih Menunggu Pembayaran','Bila NTPN sudah terbit, data pembayaran masih disinkronkan. Simpan NTPN dan cek berkala. Jangan membuat pembayaran kedua.','sudah bayar menunggu pembayaran ntpn billing','bayar'],
+['Salah isi, SPT sudah Menunggu Pembayaran','Coba kembalikan ke Konsep bila pilihannya tersedia. Bila tidak, tunggu kode billing kedaluwarsa dan SPT akan kembali menjadi konsep.','salah isi batal menunggu pembayaran konsep','kb'],
+['Terlambat lapor','Denda terlambat lapor SPT Tahunan orang pribadi Rp100.000. Kekurangan pajak yang telat dibayar dikenai bunga terpisah. Tetap laporkan secepatnya.','telat terlambat denda sanksi batas waktu','lapor']];
+function fx(){const q=$('cari').value.toLowerCase().split(/\s+/).filter(Boolean),r=FX.filter(f=>q.every(w=>f.join(' ').toLowerCase().includes(w)));
+ $('fx').innerHTML=r.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p><button data-fx="${FX.indexOf(f)}">Tanya AI soal ini</button></details>`).join('')||'<p>Tidak ada yang cocok. Coba tanyakan ke asisten AI.</p>'}
+$('cari').oninput=fx;$('fx').onclick=e=>{const b=e.target.closest('[data-fx]');if(b)ask('Saya mengalami ini: '+FX[b.dataset.fx][0]+'. Bagaimana langkah memperbaikinya?')};
+
+/* asisten */
+let sample=null,busy=null,chat=[];
+const CH=['Apa yang harus saya siapkan sekarang?','Kenapa SPT saya kurang bayar?','Apa beda passphrase dan kata sandi?'];
+$('chips').innerHTML=CH.map(c=>`<button type="button">${c}</button>`).join('');
+$('chips').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)};
+const mask=t=>t.replace(/\d(?:[ .\-]?\d){14,15}(?!\d)/g,'[nomor disamarkan]');
+function md(t){const o=[];let k='';for(const raw of esc(t).split('\n')){const x=raw.trim().replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*/,'');const u=x.match(/^[-*•]\s+(.*)/),n=x.match(/^\d+[.)]\s+(.*)/),w=u?'ul':n?'ol':'';if(k&&k!==w&&x){o.push(`</${k}>`);k=''}if(!x)continue;if(w&&k!==w){o.push(`<${w}>`);k=w}o.push(w?`<li>${(u||n)[1]}</li>`:`<p>${x}</p>`)}if(k)o.push(`</${k}>`);return o.join('')}
+function bub(c,h){const d=document.createElement('div');d.className='m '+c;d.innerHTML=h;$('log').append(d);$('log').scrollTop=1e9;return d}
+function addGo(d,id){const s=all().find(x=>x.id===id);if(!s)return;const b=document.createElement('button');b.textContent='Buka langkah: '+(s.t||s.q);b.onclick=()=>{go(id);$('step').scrollIntoView({behavior:'smooth',block:'nearest'})};d.append(b)}
+bub('','<p>Halo. Saya bisa menjelaskan istilah, menebak penyebab error, dan menunjukkan langkah berikutnya sesuai kondisi Anda.</p>');
+function sys(){const p=S.p,s=all().find(x=>x.id===S.cur);
+ return `Anda asisten di halaman "Asisten SPT Coretax" untuk lapor SPT Tahunan PPh orang pribadi tahun pajak 2026 di Coretax versi web. Jawab dalam bahasa Indonesia sederhana, langsung ke inti, maksimal 150 kata, boleh daftar pendek. Tanggal hari ini ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}. Batas lapor 31 Maret 2027.
+Aturan: pakai panduan di bawah sebagai acuan utama. Bila tidak yakin, katakan dan arahkan ke Kring Pajak 1500200 atau KPP. Jangan mengarang nama menu, pasal, atau angka. Jangan meminta kata sandi, passphrase, NIK, atau NPWP. Jangan membantu menyembunyikan penghasilan atau menghapus bukti potong yang benar. Anda tidak terhubung ke akun Coretax pengguna. Anda bukan konsultan pajak.
+Bila satu langkah di halaman relevan, akhiri jawaban dengan baris terpisah [[langkah:ID]] memakai ID dari panduan, maksimal satu.
+KONDISI: gaji=${p.gaji}, lebih dari satu pemberi kerja=${p.multi}, usaha=${p.usaha==='0'?'tidak ada':p.usaha}, penghasilan final lain=${p.final}, istri bekerja NPWP gabung=${p.istri}. Langkah yang sedang dibuka: ${s.t||s.ask}. Langkah selesai: ${path().filter(done).map(x=>x.t||x.q).join(', ')||'belum ada'}.
+PANDUAN LANGKAH:\n${all().map(x=>`${x.id}: ${x.t||x.ask} | ${x.menu||''} | ${(x.do||[x.info]).join('; ')} | ${x.tip||''}${x.dl?' | '+x.dl.map(r=>r.join(' ')).join('; '):''}`).join('\n')}
+KENDALA:\n${FX.map(f=>f[0]+': '+f[1]).join('\n')}
+TARIF: PTKP TK/0 Rp54 juta, tambahan kawin Rp4,5 juta, tiap tanggungan Rp4,5 juta maksimal 3. Pasal 17: 5% sampai Rp60 juta, 15% sampai Rp250 juta, 25% sampai Rp500 juta, 30% sampai Rp5 miliar, 35% di atasnya. Biaya jabatan 5%, maksimal Rp6 juta setahun. UMKM orang pribadi 0,5% atas omzet di atas Rp500 juta, batas omzet Rp4,8 miliar.`}
+function local(q){const w=q.toLowerCase().match(/[a-z]{4,}/g)||[];let b=null,m=0;for(const f of FX){const t=f.join(' ').toLowerCase(),n=w.filter(x=>t.includes(x)).length;if(n>m){m=n;b=f}}return m>1?b:null}
+function offline(q,why){const f=local(q),d=bub('',`<p>${why}</p>`+(f?`<p><b>${f[0]}</b></p><p>${f[1]}</p>`:'<p>Saya belum menemukan jawaban di panduan bawaan. Coba kata lain di daftar kendala, atau hubungi Kring Pajak 1500200.</p>'));if(f)addGo(d,f[3])}
+async function ask(q){q=mask(q.trim());if(!q||busy)return;$('chat').scrollIntoView({behavior:'smooth',block:'nearest'});bub('u',esc(q));
+ if(!sample){offline(q,'Asisten AI belum tersambung. Dari panduan bawaan:');return}
+ const d=bub('','<p>Sedang berpikir…</p>'),c=new AbortController();busy=c;$('send').textContent='Stop';
+ const hist=[...chat.slice(-8),{role:'user',content:q}],msgs=hist.map((m,i)=>i?m:{...m,content:sys()+'\n\nPERTANYAAN PENGGUNA:\n'+m.content});
+ const strip=t=>t.replace(/\[\[[^\]]*\]?\]?/g,'').trim();
+ try{const o={signal:c.signal,cache:false,onText:({text})=>{d.innerHTML=md(strip(text));$('log').scrollTop=1e9}};if($('web').checked)o.webSearch=true;
+  const r=await sample(msgs,o),id=r.text.match(/\[\[langkah:\s*([\w-]+)\]\]/)?.[1],t=strip(r.text);d.innerHTML=md(t);
+  const ss=(r.sources||[]).filter(x=>/^https:\/\//.test(x.url)).slice(0,5);if(ss.length){const e=document.createElement('div');e.className='src';for(const x of ss){const a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;e.append(a)}d.append(e)}
+  if(id)addGo(d,id);chat=[...hist,{role:'assistant',content:t}].slice(-8);if(chat[0].role!=='user')chat.shift()}
+ catch(e){if(c.signal.aborted){if(d.textContent.startsWith('Sedang'))d.textContent='Dihentikan.'}else{d.remove();if(e?.code==='not_granted'){sample=null;$('aiS').textContent='Izin AI belum diberikan. Panduan bawaan tetap bisa dipakai.';$('webL').hidden=true}offline(q,e?.code==='rate_limited'?'Batas pemakaian AI tercapai, coba lagi nanti. Dari panduan bawaan:':'AI tidak bisa menjawab saat ini. Dari panduan bawaan:')}}
+ busy=null;$('send').textContent='Kirim';$('log').scrollTop=1e9}
+$('f').onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const q=$('q').value;if(q.trim()){$('q').value='';ask(q)}};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)$('f').requestSubmit()}};
+$('fab').onclick=()=>{$('chat').scrollIntoView({behavior:'smooth'});$('q').focus({preventScroll:true})};
+new IntersectionObserver(x=>{$('fab').hidden=x[0].isIntersecting}).observe($('chat'));
+(async()=>{try{sample=await window.claude?.use?.('sample')||null}catch(e){}
+ $('aiS').textContent=sample?'Asisten tahu kondisi dan langkah yang sedang Anda buka.':'AI tidak tersedia di tampilan ini. Jawaban diambil dari panduan bawaan.';
+ if(sample)try{$('webL').hidden=!(await sample.limits()).webSearch}catch(e){}})();
+
+$('copy').onclick=async()=>{const t='Progres SPT Coretax 2026\n'+path().map(s=>(done(s)?'[x] ':'[ ] ')+(s.t||s.ask+(S.a[s.id]?' '+(S.a[s.id]==='y'?s.y:s.x):''))+(s.do&&!done(s)?s.do.filter((_,i)=>!S.c[ck(s,i)]).map(d=>'\n     - '+d).join(''):'')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Ringkasan tersalin.'}catch(e){$('msg').textContent='Browser menolak menyalin.'}};
+let arm=0;$('reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='Yakin? Klik lagi';setTimeout(()=>{arm=0;e.target.textContent='Mulai dari awal'},4000);return}S=fresh();chat=[];syncP();render();fields();calc();$('msg').textContent='Progres dikosongkan.'};
+
+const n=new Date(),dd=Math.round((Date.UTC(2027,2,31)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+$('days').textContent=dd>=0?dd+' hari':'Lewat';$('dueT').textContent=dd>=0?'menuju batas lapor 31 Maret 2027':'batas lapor 31 Maret 2027';
+syncP();render();fields();calc();fx();
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('flow').clientWidth;if(w!==lw){lw=w;draw()}});ro.observe($('flow'));
+hot?.snapshot?.(()=>S);
+}
+</script>
+</body>
+</html>
